@@ -1,4 +1,4 @@
-/* visual-core 0.2: layout/theme only. Basecoat 1.0.2 owns component styling. */
+/* visual-core 0.2: layout/theme only. Basecoat 1.3.0 owns component styling. */
 :root {
   --background:#f6f3eb; --foreground:#172f36; --card:#fff; --card-foreground:#172f36;
   --popover:#fff; --popover-foreground:#172f36; --primary:#12675f;

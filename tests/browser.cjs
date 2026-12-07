@@ -173,7 +173,7 @@ test('Every Basecoat catalog page opens offline', async ({page, base}) => {
     assert.equal(images, true, component.id + ' images must load locally');
   }
   await page.goto(`${base}/examples/basecoat-catalog/components/toast.html`);
-  await page.getByRole('button', {name:'Toast from front-end'}).click(); // e2e-coverage: ignore catalog demo page, outside the starters' control list
+  await page.getByRole('button', {name:'Show Toast'}).click(); // e2e-coverage: ignore catalog demo page, outside the starters' control list
   await page.waitForSelector('#toaster .toast');
   await page.goto(`${base}/examples/basecoat-catalog/`);
   await page.screenshot({path:path.join(output,'basecoat-catalog.png'), fullPage:true});

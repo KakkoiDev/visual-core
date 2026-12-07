@@ -1,6 +1,6 @@
 # SVG icon set
 
-The catalog uses 50 bundled Lucide SVGs, pinned at 1.59.0. The CLI preserves the
+The catalog uses 50 bundled Lucide SVGs, pinned at 1.88.0. The CLI preserves the
 legacy arrow/close/robot/coin names as aliases. Choose an existing catalog shape;
 do not draw a replacement. Keep LICENSE-lucide.txt alongside exported assets.
 

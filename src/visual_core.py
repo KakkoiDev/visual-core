@@ -14,7 +14,7 @@ import subprocess
 import tempfile
 import zlib
 
-VERSION = '0.7.2'
+VERSION = '0.8.0'
 ROOT = Path(__file__).resolve().parents[1]
 IDENT = re.compile(r'^[a-z][a-z0-9_-]{0,39}$')
 COLOR = re.compile(r'^#[0-9a-fA-F]{6}$')
@@ -188,7 +188,7 @@ def render(spec, folder, generator=None, legacy_icon=False):
     hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.iterdir()) if p.is_file()}
     manifest = {'engine': 'visual-core', 'version': VERSION, 'metrics': metrics, 'sha256': hashes, 'visual_review': 'not-performed', 'source': 'spec.json'}
     if spec['kind'] == 'icon':
-        manifest['icon_library'] = 'visual-core-legacy' if legacy_icon else 'lucide-1.59.0'
+        manifest['icon_library'] = 'visual-core-legacy' if legacy_icon else 'lucide-1.88.0'
     write_json(folder / 'manifest.json', manifest)
     return metrics
 

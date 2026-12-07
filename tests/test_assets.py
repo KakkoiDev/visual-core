@@ -206,7 +206,7 @@ class Assets(unittest.TestCase):
                 vc.generate_spec({**config, **update})
 
     def test_vendor_hashes_detect_tampering(self):
-        self.assertEqual(check_vendor()['basecoat'],'1.0.2')
+        self.assertEqual(check_vendor()['basecoat'],'1.3.0')
         vendor = self.root/'vendor'
         (vendor/'example').mkdir(parents=True)
         (vendor/'example/file.js').write_text('original')
@@ -245,7 +245,7 @@ class Assets(unittest.TestCase):
             self.assertIn(vc.LEGACY_ICON_PATHS['check'],svg)
             self.assertEqual(current['manifest']['icon_library'],'visual-core-legacy')
         vc.publish(self.asset, base=3, patch={'set':{'shape':'leaf'}})
-        self.assertEqual(vc.read_asset(self.asset)['manifest']['icon_library'],'lucide-1.59.0')
+        self.assertEqual(vc.read_asset(self.asset)['manifest']['icon_library'],'lucide-1.88.0')
 
 
 if __name__ == '__main__':

@@ -20,10 +20,10 @@ Tell your agent:
 
 | Need | Proven tool / default | Local recipe |
 |---|---|---|
-| Web UI | **Basecoat UI 1.0.2**: prebuilt CSS/JS, full package, component docs and template macros | [Basecoat](recipes/basecoat.md) |
+| Web UI | **Basecoat UI 1.3.0**: prebuilt CSS/JS, full package, component docs and template macros | [Basecoat](recipes/basecoat.md) |
 | Copyable component patterns | Working form, tabs, dialog, feedback and disclosure | [Component kit](recipes/basecoat.md) |
 | Seeded retro sprites | **Pixel Sprite Generator 0.0.2**, pinned commit; ship/robot/creature presets | [Procedural pixels](recipes/procedural-pixels.md) |
-| Consistent SVG icons | **Lucide static 1.59.0**, 50 curated shapes | [Icons](recipes/icons.md) |
+| Consistent SVG icons | **Lucide static 1.88.0**, 50 curated shapes | [Icons](recipes/icons.md) |
 | Vector icons, logos, diagrams | Deterministic SVG recipes: 12 game icons, designer pieces, layout helpers, bundled line font, PNG previews | [SVG recipes](recipes/svg-recipes.md) |
 | Game sprites from named parts | Deterministic pixel recipes: four palettes, characters, monsters, items, icons, tiles, 9-slice frames, animation rows | [Pixel recipes](recipes/pixel-recipes.md) |
 | Exact pixels, frames and terrain | Bounded JSON source, curated robot/terrain presets and PNG/SVG atlas exports | [Pixel edits](recipes/pixel-art.md), [tiles](recipes/tiles.md) |
@@ -31,7 +31,7 @@ Tell your agent:
 
 [Vendor lock](vendor/LOCK.json) records exact versions, upstream commits/archive
 integrity and every bundled file's SHA-256. [Notices](THIRD_PARTY_NOTICES.md) retain
-original licenses, including Tailwind 4.3.1 already compiled into Basecoat's CSS.
+original licenses, including Tailwind 4.3.5 already compiled into Basecoat's CSS.
 Original adapters are small; the upstream tools do the component/generation work.
 
 ## Run locally

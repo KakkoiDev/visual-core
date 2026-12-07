@@ -15,10 +15,10 @@ Optional browser test tooling is documented separately in [tests](../tests/READM
 
 | Tool | Pin | Local material | Role |
 |---|---|---|---|
-| Basecoat UI | 1.0.2; source 6953a4adbe63cb5ba25e2bda30d7b76202d4f2b4 | vendor/basecoat/ | Full published package, prebuilt CSS/JS, Jinja/Nunjucks macros, upstream component docs |
+| Basecoat UI | 1.3.0; source 90f3646482571326725038cc93f5ab7c9feb02af | vendor/basecoat/ | Full published package, prebuilt CSS/JS, Jinja/Nunjucks macros, upstream component docs |
 | Pixel Sprite Generator | 0.0.2; 8c2cee790b0ae5885319181e56745ae45a0f8138 | vendor/pixel-sprite-generator/ | Seeded procedural mask geometry via tools/pixel_generator.cjs |
-| Lucide | lucide-static 1.59.0 | vendor/lucide/ | 50 curated original SVG files plus four legacy name aliases in the CLI |
-| Tailwind CSS | 4.3.1 | vendor/tailwindcss/ | License/metadata for CSS already compiled into the Basecoat bundle; no Tailwind runtime/build dependency |
+| Lucide | lucide-static 1.88.0 | vendor/lucide/ | 50 curated original SVG files plus four legacy name aliases in the CLI |
+| Tailwind CSS | 4.3.5 | vendor/tailwindcss/ | License/metadata for CSS already compiled into the Basecoat bundle; no Tailwind runtime/build dependency |
 
 Use [Basecoat](../recipes/basecoat.md), [procedural pixels](../recipes/procedural-pixels.md)
 and [icons](../recipes/icons.md). The core also keeps its bounded PNG/SVG renderer

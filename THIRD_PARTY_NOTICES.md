@@ -2,16 +2,16 @@
 
 Upstream files are vendored unchanged; exact pins and hashes are in vendor/LOCK.json.
 
-- Basecoat UI 1.0.2: copyright Ronan Berder, MIT. Original terms:
+- Basecoat UI 1.3.0: copyright Ronan Berder, MIT. Original terms:
   [LICENSE.md](vendor/basecoat/LICENSE.md). The published package and local docs
   retain their source attribution. Source: https://github.com/hunvreus/basecoat.
 - Pixel Sprite Generator 0.0.2: copyright Zelimir Fedoran, MIT. Original terms:
   [LICENSE](vendor/pixel-sprite-generator/LICENSE). The three mask presets are
   extracted from its example/index.html. Source: https://github.com/zfedoran/pixel-sprite-generator.
-- Lucide static 1.59.0: ISC for Lucide, with inherited Feather material under MIT;
+- Lucide static 1.88.0: ISC for Lucide, with inherited Feather material under MIT;
   complete original terms: [LICENSE](vendor/lucide/LICENSE).
   Source: https://github.com/lucide-icons/lucide.
-- Tailwind CSS 4.3.1 is compiled into Basecoat's prebuilt stylesheet. MIT terms:
+- Tailwind CSS 4.3.5 is compiled into Basecoat's prebuilt stylesheet. MIT terms:
   [LICENSE](vendor/tailwindcss/LICENSE). Source: https://github.com/tailwindlabs/tailwindcss.
 - Bebas Neue (Regular): copyright 2010 Dharma Type, SIL Open Font License 1.1. Original terms:
   [OFL-bebasneue.txt](themes/kakkoi/fonts/OFL-bebasneue.txt). Bundled unchanged in the Kakkoi theme as

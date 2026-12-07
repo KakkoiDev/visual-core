@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.0
+
+- Vendored libraries updated to their latest stable releases (2026-12): Basecoat 1.0.2 -> 1.3.0 (source
+  90f3646482571326725038cc93f5ab7c9feb02af, upstream docs from that commit), Lucide static 1.59.0 -> 1.88.0 (the same
+  50 curated icons, byte-identical), Tailwind CSS 4.3.1 -> 4.3.5 (the version compiled into Basecoat 1.3.0) and
+  fast-json-patch 3.1.1 -> 3.1.2 (rebuilt browser bundles; the Node modules are unchanged). The lock records the new
+  archives and file hashes. Pixel Sprite Generator, Tesserae and Tileable Noise are already at upstream HEAD;
+  simplex-noise, Alea and pngjs are already at their latest releases.
+- Basecoat 1.1-1.3 for hosts: toast `title`, `description` and action labels are now escaped as text (pass `html: true`
+  for raw HTML); `scrollbar-sm` became `scrollbar scrollbar-thin`; sidebar navigation styles apply to `.sidebar > nav`;
+  the default `--font-sans` starts with "Geist". No visual-core template, theme or recipe used the changed parts.
+- The Basecoat catalog takes the Toast page's first upstream preview, which now carries its own toaster. Its 41 entries
+  are unchanged; components added upstream in 1.2 have their guides in vendor/basecoat/docs/ but no catalog page yet.
+
 ## 0.7.2
 
 - OpenUI theme follows OpenUI's own model. The sunk, elevated and highlight layers are the ink colour at OpenUI's

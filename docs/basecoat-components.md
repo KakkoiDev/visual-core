@@ -1,10 +1,14 @@
 # Basecoat component catalog
 
-All 41 component guides are local and pinned to Basecoat 1.0.2. Browse
+The 41 component guides below are local and pinned to Basecoat 1.3.0. Browse
 [the offline HTML catalog](../examples/basecoat-catalog/index.html) or its
 [machine-readable index](../examples/basecoat-catalog/catalog.json). Individual
 pages include copyable HTML extracted from the upstream previews. Original MDX
 and Jinja/Nunjucks macros remain unchanged under vendor/basecoat/.
+
+Components added upstream in Basecoat 1.2 (such as Code Block, Input OTP, Carousel,
+Sheet, Toggle and Typeset) have their original guides in vendor/basecoat/docs/ but
+are not in this catalog yet.
 
 Use the prebuilt local CSS and all.min.js; no Tailwind build or CDN is needed.
 Copy IDs once per page; replace placeholder content with the host data. Preserve

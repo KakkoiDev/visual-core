@@ -23,19 +23,19 @@
 
   .btn:not([data-size]),
   .btn[data-size='default'] {
-    @apply h-8 gap-1.5 px-2.5 has-[[data-icon='inline-end']]:pr-2 has-[[data-icon='inline-start']]:pl-2;
+    @apply h-8 gap-1.5 px-2.5 has-[[data-icon='inline-end']]:pe-2 has-[[data-icon='inline-start']]:ps-2;
   }
 
   .btn[data-size='xs'] {
-    @apply h-6 gap-1 px-2 text-xs rounded-[min(var(--radius-md),10px)] [&_svg:not([class*='size-'])]:size-3 has-[[data-icon='inline-end']]:pr-1.5 has-[[data-icon='inline-start']]:pl-1.5;
+    @apply h-6 gap-1 px-2 text-xs rounded-[min(var(--radius-md),10px)] [&_svg:not([class*='size-'])]:size-3 has-[[data-icon='inline-end']]:pe-1.5 has-[[data-icon='inline-start']]:ps-1.5;
   }
 
   .btn[data-size='sm'] {
-    @apply h-7 gap-1 px-2.5 text-[0.8rem] rounded-[min(var(--radius-md),12px)] [&_svg:not([class*='size-'])]:size-3.5 has-[[data-icon='inline-end']]:pr-1.5 has-[[data-icon='inline-start']]:pl-1.5;
+    @apply h-7 gap-1 px-2.5 text-[0.8rem] rounded-[min(var(--radius-md),12px)] [&_svg:not([class*='size-'])]:size-3.5 has-[[data-icon='inline-end']]:pe-1.5 has-[[data-icon='inline-start']]:ps-1.5;
   }
 
   .btn[data-size='lg'] {
-    @apply h-9 gap-1.5 px-2.5 has-[[data-icon='inline-end']]:pr-2 has-[[data-icon='inline-start']]:pl-2;
+    @apply h-9 gap-1.5 px-2.5 has-[[data-icon='inline-end']]:pe-2 has-[[data-icon='inline-start']]:ps-2;
   }
 
   .btn[data-size='icon'] {
@@ -79,26 +79,31 @@
     @apply bg-destructive/10 text-destructive hover:bg-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40;
   }
 
+  .btn:has(> input:checked) {
+    @apply bg-muted text-foreground hover:bg-muted dark:bg-muted dark:hover:bg-muted;
+  }
+  .btn:has(> input:focus-visible) {
+    @apply border-ring ring-ring/50 ring-[3px] dark:border-ring;
+  }
+
   /* Button Group */
   .button-group {
     @apply has-[>.button-group]:gap-2;
   }
 
   .button-group:not([data-orientation='vertical']) {
-    > :last-child,
-    > :is(.dropdown-menu, .popover, .select):last-child > button {
+    > :last-child:not(.btn) {
       @apply rounded-e-lg!;
     }
   }
 
   .button-group[data-orientation='vertical'] {
-    > :last-child,
-    > :is(.dropdown-menu, .popover, .select):last-child > button {
+    > :last-child:not(.btn) {
       @apply rounded-b-lg!;
     }
   }
 
-  .button-group > :is(span, label, output) {
+  .button-group > :is(span, label, output):not(.btn) {
     @apply bg-muted gap-2 rounded-lg border px-2.5 text-sm font-medium [&_svg:not([class*='size-'])]:size-4;
   }
 
@@ -205,7 +210,7 @@
   /* Native Select */
   .field > select,
   select.select {
-    @apply border-input placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 h-8 w-fit rounded-lg border bg-transparent py-1 ps-2.5 pe-8 text-sm transition-colors focus-visible:ring-3 aria-invalid:ring-3 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[size=sm]:py-0.5;
+    @apply border-input placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 h-8 w-fit rounded-lg border bg-transparent py-1 ps-2.5 pe-8 text-base md:text-sm transition-colors focus-visible:ring-3 aria-invalid:ring-3 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[size=sm]:py-0.5;
     @apply bg-[image:var(--chevron-down-icon-50)] bg-no-repeat bg-position-[center_right_0.625rem] bg-size-[1rem];
   }
 
@@ -290,7 +295,7 @@
 
   /* Badge */
   .badge {
-    @apply h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all [&>svg]:size-3!;
+    @apply h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-[[data-icon='inline-start']]:ps-1.5 has-[[data-icon='inline-end']]:pe-1.5 [&>svg]:size-3!;
   }
 
   .badge:not([data-variant]),
@@ -361,7 +366,7 @@
   }
 
   .command > header input {
-    @apply ps-1.5 text-sm placeholder:text-muted-foreground;
+    @apply ps-1.5 text-base md:text-sm placeholder:text-muted-foreground;
   }
 
   .command [role='menu'] {
@@ -403,7 +408,7 @@
 
   /* Combobox */
   .combobox > input[role='combobox'] {
-    @apply border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 disabled:bg-input/50 dark:disabled:bg-input/80 h-8 rounded-lg border bg-transparent py-1 ps-2.5 pe-8 text-sm transition-colors focus-visible:ring-3 aria-invalid:ring-3;
+    @apply border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 disabled:bg-input/50 dark:disabled:bg-input/80 h-8 rounded-lg border bg-transparent py-1 ps-2.5 pe-8 text-base md:text-sm transition-colors focus-visible:ring-3 aria-invalid:ring-3;
   }
 
   .combobox > svg,
@@ -450,6 +455,10 @@
 
   .combobox-chips {
     @apply dark:bg-input/30 border-input focus-within:border-ring focus-within:ring-ring/50 has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40 has-[[aria-invalid=true]]:border-destructive dark:has-[[aria-invalid=true]]:border-destructive/50 min-h-8 gap-1 rounded-lg border bg-transparent bg-clip-padding px-1 py-1 text-sm transition-colors focus-within:ring-3 has-[[aria-invalid=true]]:ring-3;
+  }
+
+  .combobox-chips > input[role='combobox'] {
+    @apply text-base md:text-sm;
   }
 
   .combobox-chip {
@@ -505,7 +514,7 @@
 
   .select:not(select) [role='option'].active,
   .select:not(select) [role='option']:focus-visible {
-    @apply bg-muted text-foreground [&_svg]:text-foreground;
+    @apply bg-accent text-accent-foreground [&_svg]:text-accent-foreground;
   }
 
   .select:not(select) [role='group'] {
@@ -628,6 +637,52 @@
     @apply text-muted-foreground text-sm;
   }
 
+  /* Sheet */
+  .sheet::backdrop {
+    @apply bg-black/10 supports-backdrop-filter:backdrop-blur-xs;
+  }
+
+  .sheet > * {
+    @apply bg-popover text-popover-foreground gap-4 bg-clip-padding text-sm shadow-lg;
+  }
+
+  .sheet[data-side='bottom'] > * {
+    @apply border-t;
+  }
+
+  .sheet[data-side='top'] > * {
+    @apply border-b;
+  }
+
+  .sheet[data-side='left'] > * {
+    @apply border-r;
+  }
+
+  .sheet:not([data-side]) > *,
+  .sheet[data-side='right'] > * {
+    @apply border-l;
+  }
+
+  .sheet > * > header {
+    @apply gap-0.5 p-4;
+  }
+
+  .sheet > * > footer {
+    @apply gap-2 p-4;
+  }
+
+  .sheet > * > header > h2 {
+    @apply text-foreground text-base font-medium;
+  }
+
+  .sheet > * > header > p {
+    @apply text-muted-foreground text-sm;
+  }
+
+  .sheet > * > button:last-child {
+    @apply top-3 end-3;
+  }
+
   /* Dropdown Menu */
   .dropdown-menu > [data-popover] {
     @apply bg-popover text-popover-foreground ring-foreground/10 gap-0 overflow-x-hidden overflow-y-auto rounded-lg p-1 shadow-md ring-1 duration-100;
@@ -638,7 +693,7 @@
   }
 
   .dropdown-menu :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']).active {
-    @apply bg-muted text-foreground;
+    @apply bg-accent text-accent-foreground;
   }
 
   .dropdown-menu [data-variant='destructive'] {
@@ -699,6 +754,17 @@
   .popover > [data-popover] > header > p,
   .popover > [data-popover] > [data-description] {
     @apply text-muted-foreground;
+  }
+
+  /* Carousel */
+  .carousel > ul > li {
+    @apply p-1;
+  }
+  .carousel > button.btn {
+    @apply rounded-full;
+  }
+  .carousel > ul:focus-visible {
+    @apply outline-2 outline-ring outline-offset-2;
   }
 
   /* Card */
@@ -951,7 +1017,7 @@
   }
 
   .input-group > :is(input, select, [data-control]) {
-    @apply px-2.5 py-1 text-sm;
+    @apply px-2.5 py-1 text-base md:text-sm;
   }
 
   .input-group:not([data-orientation='vertical']):has(> :is([data-align='start'], [data-align='inline-start'])) > :is(input, select, [data-control]) {
@@ -963,7 +1029,7 @@
   }
 
   .input-group > textarea {
-    @apply px-2.5 py-2 text-sm;
+    @apply px-2.5 py-2 text-base md:text-sm;
   }
 
   .input-group > :is(span, [role='group'], header, footer),
@@ -1081,6 +1147,44 @@
     @apply gap-2.5 text-sm;
   }
 
+  /* Message */
+  .message-group { @apply gap-2; }
+  .message { @apply gap-2 text-sm; }
+  .message > div:last-child { @apply gap-2.5; }
+  .message > div:last-child > :is(header, footer) {
+    @apply px-3 text-xs font-medium text-muted-foreground;
+  }
+  .message:has(.bubble[data-variant='ghost']) > div:last-child > :is(header, footer) { @apply px-0; }
+  .message:has(> div:last-child > footer) > .avatar { @apply -translate-y-8; }
+
+  /* Trace */
+  .trace { @apply gap-2; }
+  .trace-line { @apply gap-2 text-sm text-muted-foreground; }
+  .trace-line > svg { @apply size-4; }
+  .trace-line > small { @apply [font-size:inherit] text-muted-foreground/70 tabular-nums; }
+  :is(a, button, summary).trace-line {
+    @apply rounded-md transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50;
+  }
+  summary.trace-line + div {
+    @apply mt-2 mb-1 ms-[calc(--spacing(2)-1px)] border-s ps-4 pe-1 text-muted-foreground leading-relaxed;
+  }
+
+  /* Marker */
+  .marker {
+    @apply min-h-4 gap-2 text-sm text-muted-foreground text-start [&_svg:not([class*='size-'])]:size-4;
+  }
+  .marker[data-variant='border'] {
+    @apply border-b border-border pb-2;
+  }
+  .marker[data-variant='separator']::before,
+  .marker[data-variant='separator']::after {
+    @apply border-border;
+  }
+  .marker[data-variant='separator']::before { @apply me-1; }
+  .marker[data-variant='separator']::after { @apply ms-1; }
+  a.marker, .marker a { @apply underline underline-offset-3 hover:text-foreground; }
+  button.marker { @apply hover:text-foreground; }
+
   /* Item */
   .item {
     @apply rounded-lg border text-sm;
@@ -1193,92 +1297,92 @@
   }
 
   /* Sidebar */
-  .sidebar nav {
+  .sidebar > nav {
     @apply bg-sidebar text-sidebar-foreground;
   }
 
-  .sidebar nav > header,
-  .sidebar nav > footer {
+  .sidebar > nav > header,
+  .sidebar > nav > footer {
     @apply gap-2 p-2;
   }
 
-  .sidebar nav > section {
+  .sidebar > nav > section {
     @apply gap-0;
   }
 
-  .sidebar nav [role=separator] {
+  .sidebar > nav [role=separator] {
     @apply border-sidebar-border mx-2;
   }
 
-  .sidebar nav > section > [role=group] {
+  .sidebar > nav > section > [role=group] {
     @apply p-2;
   }
 
-  .sidebar nav h3 {
+  .sidebar > nav h3 {
     @apply text-sidebar-foreground/70 ring-sidebar-ring h-8 rounded-md px-2 text-xs font-medium focus-visible:ring-2 [&>svg]:size-4 transition-[margin,opacity] duration-200 ease-linear;
   }
 
-  .sidebar nav > section > [role=group] > ul {
+  .sidebar > nav > section > [role=group] > ul {
     @apply gap-0;
   }
 
-  .sidebar nav > section > [role=group] {
+  .sidebar > nav > section > [role=group] {
     @apply text-sm;
   }
 
-  .sidebar nav li > :is(a, button),
-  .sidebar nav li > details > summary {
+  .sidebar > nav li > :is(a, button),
+  .sidebar > nav li > details > summary {
     @apply ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground gap-2 rounded-md p-2 text-sm focus-visible:ring-2 text-left focus-visible:outline-hidden data-[open]:hover:bg-sidebar-accent data-[open]:hover:text-sidebar-accent-foreground [&>svg]:shrink-0 [&>svg]:size-4;
   }
 
-  .sidebar nav li > :is(a, button):is([aria-current=page], [data-active=true]),
-  .sidebar nav li > details > summary:is([aria-current=page], [data-active=true]) {
+  .sidebar > nav li > :is(a, button):is([aria-current=page], [data-active=true]),
+  .sidebar > nav li > details > summary:is([aria-current=page], [data-active=true]) {
     @apply bg-sidebar-accent text-sidebar-accent-foreground font-medium;
   }
 
-  .sidebar nav li > :is(a, button):not([data-variant]),
-  .sidebar nav li > details > summary:not([data-variant]),
-  .sidebar nav li > :is(a, button)[data-variant=default],
-  .sidebar nav li > details > summary[data-variant=default] {
+  .sidebar > nav li > :is(a, button):not([data-variant]),
+  .sidebar > nav li > details > summary:not([data-variant]),
+  .sidebar > nav li > :is(a, button)[data-variant=default],
+  .sidebar > nav li > details > summary[data-variant=default] {
     @apply hover:bg-sidebar-accent hover:text-sidebar-accent-foreground;
   }
 
-  .sidebar nav li > :is(a, button)[data-variant=outline],
-  .sidebar nav li > details > summary[data-variant=outline] {
+  .sidebar > nav li > :is(a, button)[data-variant=outline],
+  .sidebar > nav li > details > summary[data-variant=outline] {
     @apply bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:shadow-[0_0_0_1px_var(--sidebar-accent)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground;
   }
 
-  .sidebar nav li > :is(a, button):not([data-size]),
-  .sidebar nav li > details > summary:not([data-size]),
-  .sidebar nav li > :is(a, button)[data-size=default],
-  .sidebar nav li > details > summary[data-size=default] {
+  .sidebar > nav li > :is(a, button):not([data-size]),
+  .sidebar > nav li > details > summary:not([data-size]),
+  .sidebar > nav li > :is(a, button)[data-size=default],
+  .sidebar > nav li > details > summary[data-size=default] {
     @apply h-8 text-sm;
   }
 
-  .sidebar nav li > :is(a, button)[data-size=sm],
-  .sidebar nav li > details > summary[data-size=sm] {
+  .sidebar > nav li > :is(a, button)[data-size=sm],
+  .sidebar > nav li > details > summary[data-size=sm] {
     @apply h-7 text-xs;
   }
 
-  .sidebar nav li > :is(a, button)[data-size=lg],
-  .sidebar nav li > details > summary[data-size=lg] {
+  .sidebar > nav li > :is(a, button)[data-size=lg],
+  .sidebar > nav li > details > summary[data-size=lg] {
     @apply h-12 text-sm;
   }
 
-  .sidebar nav li > details > summary::after {
+  .sidebar > nav li > details > summary::after {
     @apply size-4;
   }
 
-  .sidebar nav li > details::details-content {
+  .sidebar > nav li > details::details-content {
     @apply px-3.5;
   }
 
-  .sidebar nav ul ul {
+  .sidebar > nav ul ul {
     @apply border-sidebar-border translate-x-px gap-1 border-s px-2.5 py-0.5 rtl:-translate-x-px;
   }
 
-  .sidebar nav ul ul > li > :is(a, button),
-  .sidebar nav ul ul > li > details > summary {
+  .sidebar > nav ul ul > li > :is(a, button),
+  .sidebar > nav ul ul > li > details > summary {
     @apply text-sidebar-foreground ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground h-7 gap-2 rounded-md px-2 text-sm focus-visible:ring-2 [&>svg]:size-4;
   }
   /* Progress */
@@ -1335,7 +1439,7 @@
 
   /* Tooltip */
   [data-tooltip]::before {
-    @apply bg-foreground text-background inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs has-[.kbd]:pe-1.5 [&_.kbd]:relative [&_.kbd]:isolate [&_.kbd]:z-50 [&_.kbd]:rounded-sm;
+    @apply bg-foreground text-background rounded-md px-3 py-1.5 text-xs;
   }
 
   [data-tooltip][data-arrow]::after {
@@ -1343,9 +1447,17 @@
   }
 
   /* Toast */
-  .toast-content {
+  .toast {
     @apply bg-popover text-popover-foreground border shadow-lg rounded-2xl;
   }
+  .toast > .toast-content { @apply gap-3 p-4; }
+  .toast > .toast-content > svg { @apply size-4; }
+  .toast > .toast-content > section { @apply gap-1; }
+  .toast > .toast-content > section > h2 { @apply text-sm font-medium; }
+  .toast > .toast-content > section > p { @apply text-sm text-muted-foreground; }
+  .toast > .toast-content > footer { @apply gap-3; }
+  .toast > .toast-content > footer > .btn[data-size='icon-sm'] { @apply text-muted-foreground hover:text-foreground; }
+  .toast[data-category='error'] > .toast-content > svg { @apply text-destructive; }
 
   /* Slider */
   .field > input[type='range'],
@@ -1373,15 +1485,284 @@
   }
 
   :is(.field > input[type='range'], .input[type='range'])::-webkit-slider-thumb {
-    @apply border-ring ring-ring/50 relative size-3 rounded-full border bg-white transition-[color,box-shadow] hover:ring-3 focus-visible:ring-3 active:ring-3 -mt-[calc((var(--slider-thumb-size)-var(--slider-track-height))/2)] focus-visible:outline-hidden;
+    @apply border-ring ring-ring/50 relative size-3 rounded-full border bg-white transition-[color,box-shadow] -mt-[calc((var(--slider-thumb-size)-var(--slider-track-height))/2)];
   }
 
   :is(.field > input[type='range'], .input[type='range'])::-moz-range-thumb {
-    @apply border-ring ring-ring/50 relative size-3 rounded-full border bg-white transition-[color,box-shadow] hover:ring-3 focus-visible:ring-3 active:ring-3 focus-visible:outline-hidden;
+    @apply border-ring ring-ring/50 relative size-3 rounded-full border bg-white transition-[color,box-shadow];
   }
 
   :is(.field > input[type='range'], .input[type='range'])::-ms-thumb {
-    @apply border-ring ring-ring/50 relative size-3 rounded-full border bg-white transition-[color,box-shadow] hover:ring-3 focus-visible:ring-3 active:ring-3 focus-visible:outline-hidden;
+    @apply border-ring ring-ring/50 relative size-3 rounded-full border bg-white transition-[color,box-shadow];
   }
+
+  /* States go before the thumb pseudo-element so they still apply with native CSS nesting. */
+  @media (hover: hover) {
+    :is(.field > input[type='range'], .input[type='range']):hover::-webkit-slider-thumb {
+      @apply ring-3;
+    }
+
+    :is(.field > input[type='range'], .input[type='range']):hover::-moz-range-thumb {
+      @apply ring-3;
+    }
+
+    :is(.field > input[type='range'], .input[type='range']):hover::-ms-thumb {
+      @apply ring-3;
+    }
+  }
+
+  :is(.field > input[type='range'], .input[type='range']):focus-visible::-webkit-slider-thumb {
+    @apply ring-3 outline-hidden;
+  }
+
+  :is(.field > input[type='range'], .input[type='range']):focus-visible::-moz-range-thumb {
+    @apply ring-3 outline-hidden;
+  }
+
+  :is(.field > input[type='range'], .input[type='range']):focus-visible::-ms-thumb {
+    @apply ring-3 outline-hidden;
+  }
+
+  :is(.field > input[type='range'], .input[type='range']):active::-webkit-slider-thumb {
+    @apply ring-3;
+  }
+
+  :is(.field > input[type='range'], .input[type='range']):active::-moz-range-thumb {
+    @apply ring-3;
+  }
+
+  :is(.field > input[type='range'], .input[type='range']):active::-ms-thumb {
+    @apply ring-3;
+  }
+
+
+  /* Bubble */
+  .bubble-group {
+    @apply gap-2;
+  }
+  .bubble {
+    @apply gap-1 max-w-[80%];
+  }
+  .bubble[data-align='end'],
+  .bubble[data-align='end'] > :first-child {
+    @apply self-end;
+  }
+  .bubble > :first-child {
+    @apply rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed;
+  }
+  .bubble > :is(a, button):first-child {
+    @apply focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50;
+  }
+  .bubble:not([data-variant]) > :first-child,
+  .bubble[data-variant='default'] > :first-child {
+    @apply bg-primary text-primary-foreground;
+  }
+  .bubble:not([data-variant]) > :is(a, button):first-child:hover,
+  .bubble[data-variant='default'] > :is(a, button):first-child:hover {
+    @apply bg-primary/80;
+  }
+  .bubble[data-variant='secondary'] > :first-child {
+    @apply bg-secondary text-secondary-foreground;
+  }
+  .bubble[data-variant='secondary'] > :is(a, button):first-child:hover {
+    @apply bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)];
+  }
+  .bubble[data-variant='muted'] > :first-child {
+    @apply bg-muted;
+  }
+  .bubble[data-variant='muted'] > :is(a, button):first-child:hover {
+    @apply bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)];
+  }
+  .bubble[data-variant='tinted'] > :first-child {
+    @apply bg-[color-mix(in_oklch,var(--primary)_15%,var(--background))] text-foreground;
+  }
+  .bubble[data-variant='tinted'] > :is(a, button):first-child:hover {
+    @apply bg-[color-mix(in_oklch,var(--primary)_25%,var(--background))];
+  }
+  /* Keep a tint in browsers without relative colors. */
+  @supports (color: oklch(from currentColor l c h)) {
+    .bubble[data-variant='tinted'] > :first-child {
+      @apply bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] dark:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)];
+    }
+    .bubble[data-variant='tinted'] > :is(a, button):first-child:hover {
+      @apply bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)] dark:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)];
+    }
+  }
+  .bubble[data-variant='outline'] > :first-child {
+    @apply bg-background border-border;
+  }
+  .bubble[data-variant='outline'] > :is(a, button):first-child:hover {
+    @apply bg-muted text-foreground dark:bg-input/30;
+  }
+  .bubble[data-variant='ghost'] {
+    @apply max-w-full border-none;
+  }
+  .bubble[data-variant='ghost'] > :first-child {
+    @apply rounded-none bg-transparent p-0;
+  }
+  .bubble[data-variant='ghost'] > :is(a, button):first-child:hover {
+    @apply bg-muted text-foreground dark:bg-muted/50;
+  }
+  .bubble[data-variant='destructive'] > :first-child {
+    @apply bg-destructive/10 dark:bg-destructive/20 text-destructive;
+  }
+  .bubble[data-variant='destructive'] > :is(a, button):first-child:hover {
+    @apply bg-destructive/20 dark:bg-destructive/30;
+  }
+
+  .bubble > div:not(:first-child) {
+    @apply rounded-full ring-3 ring-card bg-muted gap-1 px-1.5 py-0.5 has-[button]:p-0 text-sm;
+  }
+
+  .bubble > div:not(:first-child):not([data-side='top']) {
+    @apply bottom-0 translate-y-3/4;
+  }
+
+  .bubble > div:not(:first-child)[data-side='top'] {
+    @apply top-0 -translate-y-3/4;
+  }
+
+  .bubble > div:not(:first-child):not([data-align='start']) {
+    @apply end-3;
+  }
+
+  .bubble > div:not(:first-child)[data-align='start'] {
+    @apply start-3;
+  }
+
+  /* Attachment */
+  .attachment {
+    @apply rounded-xl w-fit has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-ring/50 border bg-card text-card-foreground;
+  }
+  .attachment:has(> a, > button:enabled):hover {
+    @apply bg-muted/50;
+  }
+  .attachment[data-state='error'] {
+    @apply border-destructive/30;
+  }
+  .attachment[data-state='idle'] {
+    @apply border-dashed;
+  }
+  .attachment:not([data-orientation='vertical']) {
+    @apply min-w-40;
+  }
+  .attachment[data-orientation='vertical'] {
+    @apply w-24 has-[>section]:w-30;
+  }
+  .attachment:not([data-size]),
+  .attachment[data-size='default'] {
+    @apply gap-2 text-sm;
+  }
+  .attachment:not([data-size]):has(> section),
+  .attachment[data-size='default']:has(> section) {
+    @apply px-2.5 py-2;
+  }
+  .attachment:not([data-size]):has(> figure),
+  .attachment[data-size='default']:has(> figure) {
+    @apply p-2;
+  }
+  .attachment[data-size='sm'] {
+    @apply gap-2.5 text-xs;
+  }
+  .attachment[data-size='sm']:has(> section) {
+    @apply px-2 py-1.5;
+  }
+  .attachment[data-size='sm']:has(> figure) {
+    @apply p-1.5;
+  }
+  .attachment[data-size='xs'] {
+    @apply gap-1.5 text-xs rounded-lg;
+  }
+  .attachment[data-size='xs']:has(> section) {
+    @apply px-1.5 py-1;
+  }
+  .attachment[data-size='xs']:has(> figure) {
+    @apply p-1;
+  }
+  .attachment > figure {
+    @apply bg-muted text-foreground w-10 rounded-lg;
+  }
+  .attachment[data-size='sm'] > figure {
+    @apply w-8;
+  }
+  .attachment[data-size='xs'] > figure {
+    @apply w-7 rounded-md;
+  }
+  .attachment > figure > svg {
+    @apply size-4;
+  }
+  .attachment[data-size='xs'] > figure > svg {
+    @apply size-3.5;
+  }
+  .attachment[data-orientation='vertical'] > figure {
+    @apply w-full;
+  }
+  .attachment[data-orientation='vertical'] > figure > svg {
+    @apply size-6;
+  }
+  .attachment:is([data-state='uploading'], [data-state='processing'], [data-state='error']) > figure:has(> img) {
+    @apply opacity-60;
+  }
+  .attachment[data-state='error'] > figure {
+    @apply bg-destructive/10 text-destructive;
+  }
+  .attachment > section {
+    @apply leading-tight;
+  }
+  .attachment[data-orientation='vertical'] > section {
+    @apply px-1;
+  }
+  .attachment > section > :first-child {
+    @apply font-medium;
+  }
+  .attachment > section > :not(:first-child) {
+    @apply mt-0.5 text-xs text-muted-foreground;
+  }
+  .attachment[data-state='error'] > section > :not(:first-child) {
+    @apply text-destructive/80;
+  }
+
+  .attachment[data-orientation='vertical'] > div {
+    @apply top-3 end-3 gap-1;
+  }
+  .attachment-group {
+    @apply gap-3 py-1;
+  }
+
+
+  /* Code Block */
+  .code-block {
+    @apply rounded-lg text-sm data-[size=sm]:text-xs has-[>pre:focus-visible]:ring-3 has-[>pre:focus-visible]:ring-ring/50;
+    --_code-padding: calc(var(--spacing, 0.25rem) * 3);
+  }
+  .code-block:not([data-variant='destructive']) { @apply border border-input text-foreground dark:bg-input/30 has-[>pre:focus-visible]:border-ring; }
+  .code-block[data-variant='destructive'] { @apply border border-destructive/30 text-destructive dark:border-destructive/40; }
+  .code-block[data-size='sm'] { --_code-padding: calc(var(--spacing, 0.25rem) * 2.5); }
+  .code-block > header { @apply gap-2 text-muted-foreground; padding: var(--_code-padding) var(--_code-padding) 0; }
+  .code-block > footer { @apply gap-2 text-muted-foreground; padding: 0 var(--_code-padding) var(--_code-padding); }
+  .code-block > header > :first-child:not(div) { @apply font-sans text-sm font-medium text-foreground [&_svg]:me-1.5 [&_svg:not([class*='size-'])]:size-3.5; }
+  .code-block[data-size='sm'] > header > :first-child:not(div) { @apply text-xs [&_svg:not([class*='size-'])]:size-3.5; }
+  .code-block[data-variant='destructive'] > :is(header, footer),
+  .code-block[data-variant='destructive'] > header > :first-child:not(div) { @apply text-destructive; }
+  .code-block > header > div { @apply -my-1 -me-1.5 gap-1; }
+  .code-block > div { @apply top-2 end-2 gap-1; }
+  .code-block[data-size='sm'] > div { @apply top-1.5 end-1.5; }
+  .code-block > div > button { @apply bg-background ring-1 ring-foreground/10; }
+  .code-block > pre { @apply leading-relaxed; padding: var(--_code-padding); }
+  .code-block:has(> header) > pre { @apply pt-2; }
+  .code-block:has(> footer) > pre { @apply pb-2; }
+  .code-block[data-size='sm']:has(> header) > pre { @apply pt-1.5; }
+  .code-block > pre > code > span { margin-inline: calc(-1 * var(--_code-padding)); padding-inline: var(--_code-padding); }
+  .code-block > pre > code > span::before { @apply text-end text-muted-foreground; }
+
+  /* Input OTP */
+  .input-otp > div { @apply gap-2; }
+  .input-otp > div > div { @apply rounded-lg; }
+  .input-otp > div > div > span { @apply dark:bg-input/30 border-input data-[active]:border-ring data-[active]:ring-ring/50 size-8 border-y border-e text-sm transition-all outline-none first:rounded-s-lg first:border-s last:rounded-e-lg data-[active]:ring-3; }
+  .input-otp > div > svg { @apply size-4 shrink-0; }
+  .input-otp > div > div > span[data-caret]::after { @apply h-4 w-px bg-foreground; }
+  .input-otp:has(> input[aria-invalid='true']) > div > div > span { @apply border-destructive; }
+  .input-otp:has(> input[aria-invalid='true']) > div > div { @apply ring-3 ring-destructive/20 dark:ring-destructive/40; }
+  .input-otp:has(> input[aria-invalid='true']) > div > div > span[data-active] { @apply border-destructive ring-destructive/20 dark:ring-destructive/40; }
 
 }

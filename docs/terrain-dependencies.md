@@ -16,7 +16,7 @@ archive hashes and every local file hash are recorded in `vendor/LOCK.json`.
 | [simplex-noise](https://github.com/jwagner/simplex-noise.js) | 4.0.3 | `vendor/simplex-noise/dist/cjs/simplex-noise.js` | Ready-made 2D/3D/4D noise. Tested seeded 4D samples and periodic rectangular coordinates. |
 | [Alea](https://github.com/coverslide/node-alea) | 1.0.1 | `vendor/alea/alea.js` | Seeded PRNG for simplex-noise. Same-seed equality and changed-seed differences checked. |
 | [pngjs](https://github.com/pngjs/pngjs) | 7.0.0 | `vendor/pngjs/lib/png.js` | Pure JS PNG read/write with Node built-ins; rectangular atlas RGBA round-trip tested. Optional JS-only adapter/import helper; Python path retains existing PNG writer. |
-| [fast-json-patch](https://github.com/Starcounter-Jack/JSON-Patch) | 3.1.1 | `vendor/fast-json-patch/index.js` | Standard patches for future JS callers. Tested nested replacement, non-mutating patch and prototype-write rejection. Existing Python patch protocol stays authoritative. |
+| [fast-json-patch](https://github.com/Starcounter-Jack/JSON-Patch) | 3.1.2 | `vendor/fast-json-patch/index.js` | Standard patches for future JS callers. Tested nested replacement, non-mutating patch and prototype-write rejection. Existing Python patch protocol stays authoritative. |
 | [Tileable Noise](https://github.com/omgkaustav/tileable-noise) | exact commit in lock | `vendor/tileable-noise/` | Small complete upstream app/shaders/docs as periodic-noise/warping/Gray–Scott reference. Requires WebGL 2; gathered, not executed, and excluded from production renderer. |
 
 The four npm packages have no declared runtime package dependencies. Their files
