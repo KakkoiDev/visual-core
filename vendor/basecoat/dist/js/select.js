@@ -1,5 +1,6 @@
 (() => {
   const states = new WeakMap();
+  let nextOptionId = 0;
 
   const getElements = (root) => {
     const trigger = root.querySelector(':scope > button');
@@ -86,11 +87,13 @@
     if (state.activeIndex > -1) {
       const activeOption = state.options[state.activeIndex];
       activeOption.classList.add('active');
-      if (activeOption.id) {
-        state.trigger.setAttribute('aria-activedescendant', activeOption.id);
-      } else {
-        state.trigger.removeAttribute('aria-activedescendant');
+      if (!activeOption.id) {
+        let id;
+        do { id = `basecoat-select-option-${++nextOptionId}`; }
+        while (document.getElementById(id));
+        activeOption.id = id;
       }
+      state.trigger.setAttribute('aria-activedescendant', activeOption.id);
     } else {
       state.trigger.removeAttribute('aria-activedescendant');
     }
@@ -160,6 +163,7 @@
     if (focusOnTrigger) state.trigger.focus();
     state.popover.setAttribute('aria-hidden', 'true');
     state.trigger.setAttribute('aria-expanded', 'false');
+    state.search = '';
     setActiveOption(state, -1);
   };
 
@@ -247,20 +251,58 @@
     updateValue(root, state.options.filter(opt => state.selectedOptions.has(opt)));
   };
 
+  const chooseOption = (root, state, option) => {
+    if (state.isMultiple) {
+      toggleMultipleValue(root, option);
+    } else if (state.placeholder && getValue(option) === '') {
+      updateValue(root, null);
+    } else if (option.getAttribute('aria-selected') !== 'true') {
+      updateValue(root, option);
+    }
+  };
+
   const handleKeyNavigation = (event, root) => {
     const state = states.get(root);
     const isPopoverOpen = state.popover.getAttribute('aria-hidden') === 'false';
 
-    if (!['ArrowDown', 'ArrowUp', 'Enter', 'Home', 'End', 'Escape'].includes(event.key)) return;
-
     if (!isPopoverOpen) {
-      if (event.key !== 'Enter' && event.key !== 'Escape') {
+      // The native button opens on Enter and Space.
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
         event.preventDefault();
         root.open();
       }
       return;
     }
 
+    const option = state.options[state.activeIndex];
+    if (event.key === 'Tab') {
+      if (option && !state.isMultiple) chooseOption(root, state, option);
+      root.close(false);
+      return;
+    }
+
+    if (event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing) {
+      event.preventDefault();
+      const key = event.key.toLocaleLowerCase();
+      const now = Date.now();
+      state.search = now - (state.searchAt || 0) > 700 ? key : (state.search || '') + key;
+      state.searchAt = now;
+      const repeated = [...state.search].every(char => char === key);
+      const query = repeated ? key : state.search;
+      const current = state.visibleOptions.indexOf(option);
+      const start = repeated ? current + 1 : Math.max(current, 0);
+      for (let offset = 0; offset < state.visibleOptions.length; offset++) {
+        const match = state.visibleOptions[(start + offset) % state.visibleOptions.length];
+        if (getLabel(match).toLocaleLowerCase().startsWith(query)) {
+          setActiveOption(state, state.options.indexOf(match));
+          scrollOptionIntoListbox(state, match);
+          break;
+        }
+      }
+      return;
+    }
+
+    if (!['ArrowDown', 'ArrowUp', 'Enter', ' ', 'Home', 'End', 'Escape'].includes(event.key)) return;
     event.preventDefault();
 
     if (event.key === 'Escape') {
@@ -268,20 +310,10 @@
       return;
     }
 
-    if (event.key === 'Enter') {
-      if (state.activeIndex > -1) {
-        const option = state.options[state.activeIndex];
-        if (state.isMultiple) {
-          toggleMultipleValue(root, option);
-          if (state.closeOnSelect) root.close();
-        } else {
-          if (state.placeholder && getValue(option) === '') {
-            updateValue(root, null);
-          } else if (root.value !== getValue(option)) {
-            updateValue(root, option);
-          }
-          root.close();
-        }
+    if (event.key === 'Enter' || event.key === ' ') {
+      if (option) {
+        chooseOption(root, state, option);
+        if (!state.isMultiple || state.closeOnSelect) root.close();
       }
       return;
     }
@@ -316,6 +348,8 @@
       delete root.refresh;
       return;
     }
+
+    state.trigger.setAttribute('role', 'combobox');
 
     root.open = () => {
       document.dispatchEvent(new CustomEvent('basecoat:popover', { detail: { source: root } }));
@@ -352,28 +386,19 @@
       const option = state.options.find(opt => opt === clickedOption);
       if (!option) return;
 
-      if (state.isMultiple) {
-        toggleMultipleValue(root, option);
-        if (state.closeOnSelect) {
-          root.close();
-        } else {
-          setActiveOption(state, state.options.indexOf(option));
-          state.trigger.focus();
-        }
-      } else {
-        if (state.placeholder && getValue(option) === '') {
-          updateValue(root, null);
-        } else if (root.value !== getValue(option)) {
-          updateValue(root, option);
-        }
+      chooseOption(root, state, option);
+      if (!state.isMultiple || state.closeOnSelect) {
         root.close();
+      } else {
+        setActiveOption(state, state.options.indexOf(option));
+        state.trigger.focus();
       }
     };
     const handleDocumentClick = (event) => {
       if (!root.contains(event.target)) root.close(false);
     };
     const handleDocumentPopover = (event) => {
-      if (event.detail.source !== root) root.close(false);
+      if (!root.contains(event.detail.source)) root.close(false);
     };
 
     state.trigger.addEventListener('keydown', handleTriggerKeydown);

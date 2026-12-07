@@ -1,7 +1,7 @@
 # Build with the bundled Basecoat UI
 
 **Outcome:** a working interface assembled from proven components, using local files.
-**Default:** Basecoat 1.0.2, Vega style, visual-core warm theme. No React, Tailwind
+**Default:** Basecoat 1.3.0, Vega style, visual-core warm theme. No React, Tailwind
 build, npm install or CDN needed to use the prebuilt assets.
 
 ## Run first

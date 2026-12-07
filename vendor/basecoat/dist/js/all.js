@@ -244,6 +244,160 @@
 })();
 
 (() => {
+  function initCarousel(root) {
+    if (root.dataset.carouselInitialized) return;
+    const track = root.querySelector(':scope > ul');
+    const previous = root.querySelector(':scope > button:first-of-type');
+    const next = root.querySelector(':scope > button:last-of-type');
+    if (!track || !previous || !next || previous === next) return;
+
+    let target = null;
+    let settleTimer;
+    const vertical = () => root.dataset.orientation === 'vertical';
+    const rtl = () => getComputedStyle(track).direction === 'rtl';
+    const position = () => vertical() ? track.scrollTop : Math.abs(track.scrollLeft);
+    const maximum = () => Math.max(0, vertical()
+      ? track.scrollHeight - track.clientHeight
+      : track.scrollWidth - track.clientWidth);
+    const update = () => {
+      const active = document.activeElement;
+      previous.disabled = position() <= 1;
+      next.disabled = position() >= maximum() - 1;
+      // Keep keyboard focus inside the carousel when the active control disables.
+      if ((active === previous || active === next) && active.disabled) {
+        const other = active === previous ? next : previous;
+        (other.disabled ? track : other).focus({ preventScroll: true });
+      }
+    };
+    const move = (direction) => {
+      const bounds = track.getBoundingClientRect();
+      const current = position();
+      const limit = maximum();
+      const points = [...track.children].map(item => {
+        const rect = item.getBoundingClientRect();
+        const offset = vertical() ? rect.top - bounds.top
+          : rtl() ? bounds.right - rect.right : rect.left - bounds.left;
+        return Math.max(0, Math.min(limit, current + offset));
+      });
+      const from = Math.min(limit, target ?? current);
+      target = direction > 0
+        ? (points.find(point => point > from + 1) ?? limit)
+        : (points.findLast(point => point < from - 1) ?? 0);
+      track.scrollTo(vertical() ? { top: target } : { left: rtl() ? -target : target });
+    };
+    const releaseTarget = () => { target = null; };
+    const onScroll = () => {
+      update();
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(releaseTarget, 180);
+    };
+    const onKeydown = (event) => {
+      // Do not intercept keys from links, inputs, or other controls in a slide.
+      if (![track, previous, next].includes(event.target) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      let direction = 0;
+      if (vertical()) {
+        if (event.key === 'ArrowUp') direction = -1;
+        if (event.key === 'ArrowDown') direction = 1;
+      } else {
+        if (event.key === 'ArrowLeft') direction = rtl() ? 1 : -1;
+        if (event.key === 'ArrowRight') direction = rtl() ? -1 : 1;
+      }
+      if (!direction) return;
+      event.preventDefault();
+      move(direction);
+    };
+    const prevClick = () => move(-1);
+    const nextClick = () => move(1);
+    const resizeObserver = new ResizeObserver(() => { releaseTarget(); update(); });
+    const refresh = () => {
+      resizeObserver.disconnect();
+      resizeObserver.observe(track);
+      [...track.children].forEach(item => resizeObserver.observe(item));
+      releaseTarget();
+      update();
+    };
+    const mutationObserver = new MutationObserver(refresh);
+    mutationObserver.observe(track, { childList: true });
+    previous.addEventListener('click', prevClick);
+    next.addEventListener('click', nextClick);
+    track.addEventListener('scroll', onScroll, { passive: true });
+    track.addEventListener('wheel', releaseTarget, { passive: true });
+    track.addEventListener('pointerdown', releaseTarget);
+    root.addEventListener('keydown', onKeydown);
+    previous.hidden = false;
+    next.hidden = false;
+    root.dataset.carouselInitialized = 'true';
+    refresh();
+    root.dispatchEvent(new CustomEvent('basecoat:initialized'));
+    root._destroy = () => {
+      clearTimeout(settleTimer);
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+      track.removeEventListener('scroll', onScroll);
+      track.removeEventListener('wheel', releaseTarget);
+      track.removeEventListener('pointerdown', releaseTarget);
+      root.removeEventListener('keydown', onKeydown);
+      previous.removeEventListener('click', prevClick);
+      next.removeEventListener('click', nextClick);
+      previous.hidden = true;
+      next.hidden = true;
+    };
+  }
+
+  if (window.basecoat) {
+    window.basecoat.register('carousel', '.carousel:not([data-carousel-initialized])', initCarousel);
+  }
+})();
+
+(() => {
+  function initCodeBlock(root) {
+    if (root.dataset.codeBlockInitialized) return;
+    const code = root.querySelector(':scope > pre > code');
+    if (!code || !root.querySelector('button[data-copy]')) return;
+
+    const existingStatus = root.querySelector(':scope > output');
+    const status = existingStatus || document.createElement('output');
+    if (!existingStatus) root.append(status);
+    let timer;
+    let active = true;
+    const reset = () => {
+      root.querySelectorAll('button[data-copy]').forEach(button => delete button.dataset.copied);
+      status.textContent = '';
+    };
+    const onClick = async (event) => {
+      const button = event.target.closest('button[data-copy]');
+      if (!button || button.closest('.code-block') !== root || button.disabled) return;
+      clearTimeout(timer);
+      reset();
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        if (!active || !root.isConnected) return;
+        button.dataset.copied = 'true';
+        status.textContent = 'Copied to clipboard.';
+        timer = setTimeout(reset, 2000);
+      } catch (_) {
+        if (active) status.textContent = 'Could not copy. Select the code and copy it manually.';
+      }
+    };
+    reset();
+    root.addEventListener('click', onClick);
+    root.dataset.codeBlockInitialized = 'true';
+    root._destroy = () => {
+      active = false;
+      clearTimeout(timer);
+      root.removeEventListener('click', onClick);
+      reset();
+      if (!existingStatus) status.remove();
+    };
+    root.dispatchEvent(new CustomEvent('basecoat:initialized'));
+  }
+
+  if (window.basecoat) {
+    window.basecoat.register('code-block', '.code-block:not([data-code-block-initialized])', initCodeBlock);
+  }
+})();
+
+(() => {
   const states = new WeakMap();
 
   const isDisabled = (item) =>
@@ -837,7 +991,11 @@
     }
 
     if (event.key === 'Escape') {
-      root.close(true);
+      if (isOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        root.close(true);
+      }
       return;
     }
 
@@ -950,7 +1108,7 @@
       if (!root.contains(event.target)) root.close(false);
     };
     const handleDocumentPopover = (event) => {
-      if (event.detail.source !== root) root.close(false);
+      if (!root.contains(event.detail.source)) root.close(false);
     };
 
     state.input.addEventListener('focus', handleInputFocus);
@@ -1041,6 +1199,7 @@
     const nativeClose = drawer.close.bind(drawer);
     let pointerStartedOnBackdrop = false;
     let closeTimer = null;
+    let closeReturnValue = '';
 
     const finishClose = (returnValue) => {
       window.clearTimeout(closeTimer);
@@ -1061,6 +1220,7 @@
         return;
       }
 
+      closeReturnValue = returnValue;
       drawer.dataset.closing = 'true';
       closeTimer = window.setTimeout(() => finishClose(returnValue), duration + 50);
     };
@@ -1086,7 +1246,9 @@
     drawer.addEventListener('pointerup', handlePointerUp);
 
     drawer._destroy = () => {
-      window.clearTimeout(closeTimer);
+      // Finish an in-flight close before reinitialization cancels its animation.
+      if (closeTimer !== null) finishClose(closeReturnValue);
+      drawer.removeAttribute('data-closing');
       drawer.removeEventListener('cancel', handleCancel);
       drawer.removeEventListener('pointerdown', handlePointerDown);
       drawer.removeEventListener('pointerup', handlePointerUp);
@@ -1099,12 +1261,13 @@
   };
 
   if (window.basecoat) {
-    window.basecoat.register('drawer', '.drawer:not([data-drawer-initialized])', initDrawer);
+    window.basecoat.register('drawer', '.drawer:not([data-drawer-initialized]), .sheet:not([data-drawer-initialized])', initDrawer);
   }
 })();
 
 (() => {
   const states = new WeakMap();
+  let nextItemId = 0;
 
   const isDisabled = (item) =>
     item.hasAttribute('disabled') || item.getAttribute('aria-disabled') === 'true';
@@ -1126,9 +1289,15 @@
     if (state.activeIndex > -1 && state.items[state.activeIndex]) {
       const activeItem = state.items[state.activeIndex];
       activeItem.classList.add('active');
-      if (activeItem.id) state.trigger.setAttribute('aria-activedescendant', activeItem.id);
+      if (!activeItem.id) {
+        let id;
+        do { id = `basecoat-menu-item-${++nextItemId}`; }
+        while (document.getElementById(id));
+        activeItem.id = id;
+      }
+      state.menu.setAttribute('aria-activedescendant', activeItem.id);
     } else {
-      state.trigger.removeAttribute('aria-activedescendant');
+      state.menu.removeAttribute('aria-activedescendant');
     }
   };
 
@@ -1154,7 +1323,7 @@
   const closePopover = (state, focusOnTrigger = true) => {
     if (state.trigger.getAttribute('aria-expanded') === 'false') return;
     state.trigger.setAttribute('aria-expanded', 'false');
-    state.trigger.removeAttribute('aria-activedescendant');
+    state.search = '';
     state.popover.setAttribute('aria-hidden', 'true');
     if (focusOnTrigger) state.trigger.focus();
     setActiveItem(state, -1);
@@ -1165,8 +1334,14 @@
     root.refresh();
     state.trigger.setAttribute('aria-expanded', 'true');
     state.popover.setAttribute('aria-hidden', 'false');
+    const focusedOnOpen = document.activeElement;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (state.trigger.getAttribute('aria-expanded') === 'true' && document.activeElement === focusedOnOpen) {
+        state.menu.focus({ preventScroll: true });
+      }
+    }));
 
-    if (state.items.length > 0 && initialSelection) {
+    if (state.items.length > 0) {
       setActiveItem(state, initialSelection === 'last' ? state.items.length - 1 : 0);
     }
   };
@@ -1185,6 +1360,8 @@
       return;
     }
 
+    if (!state.menu.hasAttribute('tabindex')) state.menu.setAttribute('tabindex', '-1');
+
     root.open = (initialSelection = false) => openPopover(root, state, initialSelection);
     root.close = (focusOnTrigger = true) => closePopover(state, focusOnTrigger);
     root.toggle = () => state.trigger.getAttribute('aria-expanded') === 'true' ? root.close() : root.open(false);
@@ -1196,6 +1373,12 @@
 
       if (event.key === 'Escape') {
         if (isExpanded) root.close();
+        return;
+      }
+
+      if (isExpanded && event.key === 'Tab') {
+        state.trigger.focus({ preventScroll: true });
+        root.close(false);
         return;
       }
 
@@ -1214,6 +1397,30 @@
       }
 
       if (state.items.length === 0) return;
+
+      if (event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing) {
+        event.preventDefault();
+        const key = event.key.toLocaleLowerCase();
+        const now = Date.now();
+        state.search = now - (state.searchAt || 0) > 700 ? key : (state.search || '') + key;
+        state.searchAt = now;
+        const repeated = [...state.search].every(char => char === key);
+        const query = repeated ? key : state.search;
+        const start = repeated ? state.activeIndex + 1 : Math.max(state.activeIndex, 0);
+        for (let offset = 0; offset < state.items.length; offset++) {
+          const index = (start + offset) % state.items.length;
+          const item = state.items[index];
+          if ((item.getAttribute('aria-label') || item.textContent.trim()).toLocaleLowerCase().startsWith(query)) {
+            setActiveItem(state, index);
+            const itemRect = item.getBoundingClientRect();
+            const popoverRect = state.popover.getBoundingClientRect();
+            if (itemRect.top < popoverRect.top) state.popover.scrollTop -= popoverRect.top - itemRect.top;
+            else if (itemRect.bottom > popoverRect.bottom) state.popover.scrollTop += itemRect.bottom - popoverRect.bottom;
+            break;
+          }
+        }
+        return;
+      }
 
       let nextIndex = state.activeIndex;
       if (event.key === 'ArrowDown') {
@@ -1270,7 +1477,7 @@
     };
 
     const handleDocumentPopover = (event) => {
-      if (event.detail.source !== root) root.close(false);
+      if (!root.contains(event.detail.source)) root.close(false);
     };
 
     state.trigger.addEventListener('click', handleTriggerClick);
@@ -1312,6 +1519,83 @@
 })();
 
 (() => {
+  function initInputOtp(root) {
+    if (root.dataset.inputOtpInitialized) return;
+    const input = root.querySelector(':scope > input[type="text"]');
+    const slots = [...root.querySelectorAll(':scope > div > div > span')];
+    if (!input || !slots.length || input.maxLength !== slots.length) return;
+
+    let value = input.value;
+    let start = input.selectionStart;
+    let end = input.selectionEnd;
+    const refresh = () => {
+      const focused = document.activeElement === input;
+      const caret = input.selectionStart;
+      // A caret on existing text selects one slot. At the end of a partial code it can append.
+      if (focused && caret === input.selectionEnd && (caret < input.value.length || caret === input.maxLength)) {
+        const backward = caret === input.maxLength || (caret > 0 && start !== end && caret < end);
+        const index = backward ? caret - 1 : caret;
+        input.setSelectionRange(index, index + 1, backward ? 'backward' : 'forward');
+      }
+      value = input.value;
+      start = input.selectionStart;
+      end = input.selectionEnd;
+      slots.forEach((slot, index) => {
+        slot.textContent = value[index] || '';
+        const active = focused && (start === end ? index === start : index >= start && index < end);
+        slot.toggleAttribute('data-active', active);
+        slot.toggleAttribute('data-caret', active && !slot.textContent);
+      });
+    };
+    const onFocus = () => {
+      input.setSelectionRange(Math.min(input.value.length, input.maxLength - 1), input.value.length);
+      refresh();
+    };
+    const onInput = (event) => {
+      if (input.hasAttribute('data-filter') && input.validity.patternMismatch) {
+        input.value = value;
+        input.setSelectionRange(start, end);
+        event.stopImmediatePropagation();
+      }
+      refresh();
+    };
+    const onPasteIOS = (event) => {
+      if (event.defaultPrevented || !event.clipboardData || input.readOnly || input.disabled) return;
+      event.preventDefault();
+      const text = event.clipboardData.getData('text/plain');
+      const next = input.value.slice(0, input.selectionStart) + text + input.value.slice(input.selectionEnd);
+      input.value = next.slice(0, input.maxLength);
+      input.setSelectionRange(Math.min(input.value.length, input.maxLength - 1), input.value.length);
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: text }));
+    };
+    let frame;
+    const onReset = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(refresh); };
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    input.addEventListener('focus', onFocus, options);
+    input.addEventListener('blur', refresh, options);
+    input.addEventListener('selectionchange', refresh, options);
+    input.addEventListener('input', onInput, { ...options, capture: true });
+    if (CSS.supports('-webkit-touch-callout', 'none')) input.addEventListener('paste', onPasteIOS, options);
+    input.form?.addEventListener('reset', onReset, options);
+    root.refresh = refresh;
+    root.dataset.inputOtpInitialized = 'true';
+    refresh();
+    root._destroy = () => {
+      cancelAnimationFrame(frame);
+      controller.abort();
+      slots.forEach(slot => { slot.textContent = ''; delete slot.dataset.active; delete slot.dataset.caret; });
+      delete root.refresh;
+    };
+    root.dispatchEvent(new CustomEvent('basecoat:initialized'));
+  }
+
+  if (window.basecoat) {
+    window.basecoat.register('input-otp', '.input-otp:not([data-input-otp-initialized])', initInputOtp);
+  }
+})();
+
+(() => {
   const initPopover = (popoverComponent) => {
     if (popoverComponent.dataset.popoverInitialized) return;
 
@@ -1339,16 +1623,10 @@
       document.dispatchEvent(new CustomEvent('basecoat:popover', {
         detail: { source: popoverComponent }
       }));
-      
-      const elementToFocus = content.querySelector('[autofocus]');
-      if (elementToFocus) {
-        content.addEventListener('transitionend', () => {
-          elementToFocus.focus();
-        }, { once: true });
-      }
 
       trigger.setAttribute('aria-expanded', 'true');
       content.setAttribute('aria-hidden', 'false');
+      content.querySelector('[autofocus]')?.focus();
     };
 
     const handleTriggerClick = () => {
@@ -1363,17 +1641,22 @@
     const handleKeydown = (event) => {
       if (event.key === 'Escape') {
         closePopover();
+      } else if (event.key === 'Tab' && trigger.getAttribute('aria-expanded') === 'true') {
+        // Check focus after the browser has moved it to the next control.
+        requestAnimationFrame(() => {
+          if (!popoverComponent.contains(document.activeElement)) closePopover(false);
+        });
       }
     };
 
     const handleDocumentClick = (event) => {
       if (!popoverComponent.contains(event.target)) {
-        closePopover();
+        closePopover(false);
       }
     };
 
     const handleDocumentPopover = (event) => {
-      if (event.detail.source !== popoverComponent) {
+      if (!popoverComponent.contains(event.detail.source)) {
         closePopover(false);
       }
     };
@@ -1427,6 +1710,7 @@
 
 (() => {
   const states = new WeakMap();
+  let nextOptionId = 0;
 
   const getElements = (root) => {
     const trigger = root.querySelector(':scope > button');
@@ -1513,11 +1797,13 @@
     if (state.activeIndex > -1) {
       const activeOption = state.options[state.activeIndex];
       activeOption.classList.add('active');
-      if (activeOption.id) {
-        state.trigger.setAttribute('aria-activedescendant', activeOption.id);
-      } else {
-        state.trigger.removeAttribute('aria-activedescendant');
+      if (!activeOption.id) {
+        let id;
+        do { id = `basecoat-select-option-${++nextOptionId}`; }
+        while (document.getElementById(id));
+        activeOption.id = id;
       }
+      state.trigger.setAttribute('aria-activedescendant', activeOption.id);
     } else {
       state.trigger.removeAttribute('aria-activedescendant');
     }
@@ -1587,6 +1873,7 @@
     if (focusOnTrigger) state.trigger.focus();
     state.popover.setAttribute('aria-hidden', 'true');
     state.trigger.setAttribute('aria-expanded', 'false');
+    state.search = '';
     setActiveOption(state, -1);
   };
 
@@ -1674,20 +1961,58 @@
     updateValue(root, state.options.filter(opt => state.selectedOptions.has(opt)));
   };
 
+  const chooseOption = (root, state, option) => {
+    if (state.isMultiple) {
+      toggleMultipleValue(root, option);
+    } else if (state.placeholder && getValue(option) === '') {
+      updateValue(root, null);
+    } else if (option.getAttribute('aria-selected') !== 'true') {
+      updateValue(root, option);
+    }
+  };
+
   const handleKeyNavigation = (event, root) => {
     const state = states.get(root);
     const isPopoverOpen = state.popover.getAttribute('aria-hidden') === 'false';
 
-    if (!['ArrowDown', 'ArrowUp', 'Enter', 'Home', 'End', 'Escape'].includes(event.key)) return;
-
     if (!isPopoverOpen) {
-      if (event.key !== 'Enter' && event.key !== 'Escape') {
+      // The native button opens on Enter and Space.
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
         event.preventDefault();
         root.open();
       }
       return;
     }
 
+    const option = state.options[state.activeIndex];
+    if (event.key === 'Tab') {
+      if (option && !state.isMultiple) chooseOption(root, state, option);
+      root.close(false);
+      return;
+    }
+
+    if (event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing) {
+      event.preventDefault();
+      const key = event.key.toLocaleLowerCase();
+      const now = Date.now();
+      state.search = now - (state.searchAt || 0) > 700 ? key : (state.search || '') + key;
+      state.searchAt = now;
+      const repeated = [...state.search].every(char => char === key);
+      const query = repeated ? key : state.search;
+      const current = state.visibleOptions.indexOf(option);
+      const start = repeated ? current + 1 : Math.max(current, 0);
+      for (let offset = 0; offset < state.visibleOptions.length; offset++) {
+        const match = state.visibleOptions[(start + offset) % state.visibleOptions.length];
+        if (getLabel(match).toLocaleLowerCase().startsWith(query)) {
+          setActiveOption(state, state.options.indexOf(match));
+          scrollOptionIntoListbox(state, match);
+          break;
+        }
+      }
+      return;
+    }
+
+    if (!['ArrowDown', 'ArrowUp', 'Enter', ' ', 'Home', 'End', 'Escape'].includes(event.key)) return;
     event.preventDefault();
 
     if (event.key === 'Escape') {
@@ -1695,20 +2020,10 @@
       return;
     }
 
-    if (event.key === 'Enter') {
-      if (state.activeIndex > -1) {
-        const option = state.options[state.activeIndex];
-        if (state.isMultiple) {
-          toggleMultipleValue(root, option);
-          if (state.closeOnSelect) root.close();
-        } else {
-          if (state.placeholder && getValue(option) === '') {
-            updateValue(root, null);
-          } else if (root.value !== getValue(option)) {
-            updateValue(root, option);
-          }
-          root.close();
-        }
+    if (event.key === 'Enter' || event.key === ' ') {
+      if (option) {
+        chooseOption(root, state, option);
+        if (!state.isMultiple || state.closeOnSelect) root.close();
       }
       return;
     }
@@ -1743,6 +2058,8 @@
       delete root.refresh;
       return;
     }
+
+    state.trigger.setAttribute('role', 'combobox');
 
     root.open = () => {
       document.dispatchEvent(new CustomEvent('basecoat:popover', { detail: { source: root } }));
@@ -1779,28 +2096,19 @@
       const option = state.options.find(opt => opt === clickedOption);
       if (!option) return;
 
-      if (state.isMultiple) {
-        toggleMultipleValue(root, option);
-        if (state.closeOnSelect) {
-          root.close();
-        } else {
-          setActiveOption(state, state.options.indexOf(option));
-          state.trigger.focus();
-        }
-      } else {
-        if (state.placeholder && getValue(option) === '') {
-          updateValue(root, null);
-        } else if (root.value !== getValue(option)) {
-          updateValue(root, option);
-        }
+      chooseOption(root, state, option);
+      if (!state.isMultiple || state.closeOnSelect) {
         root.close();
+      } else {
+        setActiveOption(state, state.options.indexOf(option));
+        state.trigger.focus();
       }
     };
     const handleDocumentClick = (event) => {
       if (!root.contains(event.target)) root.close(false);
     };
     const handleDocumentPopover = (event) => {
-      if (event.detail.source !== root) root.close(false);
+      if (!root.contains(event.detail.source)) root.close(false);
     };
 
     state.trigger.addEventListener('keydown', handleTriggerKeydown);
@@ -1923,7 +2231,7 @@
 
     const handleClick = (event) => {
       const target = event.target;
-      const nav = sidebarComponent.querySelector('nav');
+      const nav = sidebarComponent.querySelector(':scope > nav');
       const isMobile = window.innerWidth < breakpoint;
 
       if (isMobile && target.closest('a, button') && !target.closest('[data-keep-mobile-sidebar-open]')) {
@@ -1958,61 +2266,38 @@
 })();
 
 (() => {
-  const states = new WeakMap();
-
   const isDisabled = (tab) => tab.disabled || tab.getAttribute('aria-disabled') === 'true';
-
-  const getElements = (root) => {
-    const tablist = root.querySelector('[role="tablist"]');
-    const tabs = tablist ? Array.from(tablist.querySelectorAll('[role="tab"]')) : [];
-    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls'))).filter(Boolean);
-    return { tablist, tabs, panels };
-  };
-
-  const refreshTabs = (root) => {
-    const state = states.get(root);
-    if (!state) return;
-
-    Object.assign(state, getElements(root));
-    if (!state.tablist) return;
-
-    const selected = state.tabs.find(tab => tab.getAttribute('aria-selected') === 'true' && !isDisabled(tab))
-      || state.tabs.find(tab => !isDisabled(tab));
-    if (selected) root.select(selected, false);
-  };
 
   const initTabs = (root) => {
     if (root.dataset.tabsInitialized) return;
 
-    const state = {};
-    states.set(root, state);
-    root.refresh = () => refreshTabs(root);
-
+    let tablist;
+    let tabs = [];
     const selectTab = (tabToSelect, focus = false) => {
-      if (!tabToSelect || isDisabled(tabToSelect)) return;
+      if (!tabs.includes(tabToSelect) || isDisabled(tabToSelect)) return;
 
-      state.tabs.forEach((tab) => {
-        tab.setAttribute('aria-selected', 'false');
-        tab.setAttribute('tabindex', '-1');
+      const activePanelId = tabToSelect.getAttribute('aria-controls');
+      for (const tab of tabs) {
+        const selected = tab === tabToSelect;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
         const panel = document.getElementById(tab.getAttribute('aria-controls'));
-        if (panel) panel.hidden = true;
-      });
-
-      tabToSelect.setAttribute('aria-selected', 'true');
-      tabToSelect.setAttribute('tabindex', '0');
-      const activePanel = document.getElementById(tabToSelect.getAttribute('aria-controls'));
-      if (activePanel) activePanel.hidden = false;
+        if (panel) panel.hidden = panel.id !== activePanelId;
+      }
       if (focus) tabToSelect.focus();
     };
+    const refresh = () => {
+      tablist = Array.from(root.querySelectorAll('[role="tablist"]')).find(list => list.closest('.tabs') === root);
+      tabs = tablist ? Array.from(tablist.querySelectorAll('[role="tab"]')) : [];
+      const selected = tabs.find(tab => tab.getAttribute('aria-selected') === 'true' && !isDisabled(tab))
+        || tabs.find(tab => !isDisabled(tab));
+      if (selected) selectTab(selected);
+    };
 
+    refresh();
+    if (!tablist) return;
     root.select = selectTab;
-    refreshTabs(root);
-    if (!state.tablist) {
-      states.delete(root);
-      delete root.refresh;
-      delete root.select;
-      return;
-    }
+    root.refresh = refresh;
 
     const handleClick = (event) => {
       const clickedTab = event.target.closest('[role="tab"]');
@@ -2021,16 +2306,17 @@
 
     const handleKeydown = (event) => {
       const currentTab = event.target;
-      if (!state.tabs.includes(currentTab)) return;
+      if (!tabs.includes(currentTab)) return;
 
-      const enabledTabs = state.tabs.filter(tab => !isDisabled(tab));
+      const enabledTabs = tabs.filter(tab => !isDisabled(tab));
       const currentIndex = enabledTabs.indexOf(currentTab);
-      const orientation = state.tablist.getAttribute('aria-orientation') || 'horizontal';
+      const orientation = tablist.getAttribute('aria-orientation') || 'horizontal';
       if (currentIndex === -1) return;
 
+      const forward = getComputedStyle(tablist).direction === 'rtl' ? -1 : 1;
       let nextTab;
-      if (event.key === 'ArrowRight' && orientation === 'horizontal') nextTab = enabledTabs[(currentIndex + 1) % enabledTabs.length];
-      if (event.key === 'ArrowLeft' && orientation === 'horizontal') nextTab = enabledTabs[(currentIndex - 1 + enabledTabs.length) % enabledTabs.length];
+      if (event.key === 'ArrowRight' && orientation === 'horizontal') nextTab = enabledTabs[(currentIndex + forward + enabledTabs.length) % enabledTabs.length];
+      if (event.key === 'ArrowLeft' && orientation === 'horizontal') nextTab = enabledTabs[(currentIndex - forward + enabledTabs.length) % enabledTabs.length];
       if (event.key === 'ArrowDown' && orientation === 'vertical') nextTab = enabledTabs[(currentIndex + 1) % enabledTabs.length];
       if (event.key === 'ArrowUp' && orientation === 'vertical') nextTab = enabledTabs[(currentIndex - 1 + enabledTabs.length) % enabledTabs.length];
       if (event.key === 'Home') nextTab = enabledTabs[0];
@@ -2041,13 +2327,12 @@
       root.select(nextTab, true);
     };
 
-    state.tablist.addEventListener('click', handleClick);
-    state.tablist.addEventListener('keydown', handleKeydown);
+    root.addEventListener('click', handleClick);
+    root.addEventListener('keydown', handleKeydown);
 
     root._destroy = () => {
-      state.tablist.removeEventListener('click', handleClick);
-      state.tablist.removeEventListener('keydown', handleKeydown);
-      states.delete(root);
+      root.removeEventListener('click', handleClick);
+      root.removeEventListener('keydown', handleKeydown);
       delete root.refresh;
       delete root.select;
     };
@@ -2057,111 +2342,245 @@
   };
 
   if (window.basecoat) {
-    window.basecoat.register('tabs', {
-      selector: '.tabs:not([data-tabs-initialized])',
-      init: initTabs,
-      refresh: refreshTabs,
-    });
+    window.basecoat.register('tabs', '.tabs:not([data-tabs-initialized])', initTabs);
   }
 })();
 
 (() => {
   let toaster;
+  let resizeObserver;
   const toasts = new WeakMap();
   let isPaused = false;
+  let focusBeforeToasts;
+  const STACK_GAP = 12;
+  const STACK_VISIBLE = 3;
   const ICONS = {
     success: '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
-    error: '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
+    error: '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
     info: '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+    loading: '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>',
     warning: '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>'
   };
 
   function initToaster(toasterElement) {
     if (toasterElement.dataset.toasterInitialized) return;
     toaster = toasterElement;
+    isPaused = toaster.matches(':hover, :focus-within');
+    let swipe;
 
     const handleClick = (event) => {
-      const actionLink = event.target.closest('.toast footer a');
-      const actionButton = event.target.closest('.toast footer button');
-      if (actionLink || actionButton) {
-        closeToast(event.target.closest('.toast'));
+      const control = event.target.closest('.toast footer a, .toast footer button');
+      if (control) closeToast(control.closest('.toast'));
+    };
+    const handleFocusIn = (event) => {
+      if (event.relatedTarget instanceof HTMLElement && event.relatedTarget !== document.body && !toaster.contains(event.relatedTarget)) {
+        focusBeforeToasts = event.relatedTarget;
       }
+      syncPause();
+    };
+    const syncPause = () => swipe || toaster.matches(':hover, :focus-within')
+      ? pauseAllTimeouts()
+      : resumeAllTimeouts();
+
+    const handlePointerDown = (event) => {
+      if (!event.isPrimary || event.button !== 0 || event.target.closest('a, button, input, textarea, select, [contenteditable]')) return;
+      const element = event.target.closest('.toast:not([aria-hidden="true"])');
+      if (!element) return;
+      const rtl = getComputedStyle(toaster).direction === 'rtl';
+      const sign = (rtl ? -1 : 1) * (toaster.dataset.align === 'start' ? -1 : 1);
+      swipe = { element, id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, distance: 0, sign };
+      element.setPointerCapture(event.pointerId);
+      syncPause();
+    };
+    const handlePointerMove = (event) => {
+      if (!swipe || event.pointerId !== swipe.id) return;
+      const x = (event.clientX - swipe.x) * swipe.sign;
+      const y = event.clientY - swipe.y;
+      if (!swipe.axis) {
+        if (Math.max(x, y) < 8) return;
+        swipe.axis = x > y ? 'x' : 'y';
+        swipe.element.dataset.toastSwiping = '';
+        updateStack();
+      }
+      swipe.distance = Math.max(0, swipe.axis === 'x' ? x : y);
+      swipe.element.style.setProperty(`--toast-swipe-${swipe.axis}`, `${swipe.distance * (swipe.axis === 'x' ? swipe.sign : 1)}px`);
+    };
+    const handlePointerEnd = (event) => {
+      if (!swipe || event.pointerId !== swipe.id) return;
+      const { element, axis, distance, sign, time } = swipe;
+      const dismiss = event.type !== 'pointercancel' && (distance > 40 || (distance > 10 && distance / Math.max(1, event.timeStamp - time) > 0.5));
+      delete element.dataset.toastSwiping;
+      if (dismiss) {
+        element.dataset.toastSwipe = axis;
+        element.style.setProperty('--toast-swipe-end', `${sign * 150}%`);
+        closeToast(element);
+      } else {
+        element.style.removeProperty('--toast-swipe-x');
+        element.style.removeProperty('--toast-swipe-y');
+      }
+      if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId);
+      swipe = null;
+      syncPause();
+      updateStack();
     };
 
-    toaster.addEventListener('mouseenter', pauseAllTimeouts);
-    toaster.addEventListener('mouseleave', resumeAllTimeouts);
-    toaster.addEventListener('click', handleClick);
+    const handleFocusOut = (event) => {
+      if (!toasterElement.contains(event.relatedTarget)) syncPause();
+    };
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    toaster.addEventListener('mouseenter', syncPause, { signal });
+    toaster.addEventListener('mouseleave', syncPause, { signal });
+    toaster.addEventListener('focusin', handleFocusIn, { signal });
+    toaster.addEventListener('focusout', handleFocusOut, { signal });
+    toaster.addEventListener('click', handleClick, { signal });
+    toaster.addEventListener('pointerdown', handlePointerDown, { signal });
+    toaster.addEventListener('pointermove', handlePointerMove, { signal });
+    toaster.addEventListener('pointerup', handlePointerEnd, { signal });
+    toaster.addEventListener('pointercancel', handlePointerEnd, { signal });
+    window.addEventListener('pointerup', handlePointerEnd, { signal });
+    window.addEventListener('pointercancel', handlePointerEnd, { signal });
 
     toasterElement.toast = (config = {}) => {
       const toastElement = createToast(config);
       toasterElement.appendChild(toastElement);
-      initToast(toastElement);
+      initToast(toastElement, config);
       return toastElement;
     };
     toasterElement.closeAll = () => {
       toasterElement.querySelectorAll('.toast:not([aria-hidden="true"])').forEach(closeToast);
     };
 
-    toaster.querySelectorAll('.toast:not([data-toast-initialized])').forEach(initToast);
-    toaster._destroy = () => {
-      toaster.removeEventListener('mouseenter', pauseAllTimeouts);
-      toaster.removeEventListener('mouseleave', resumeAllTimeouts);
-      toaster.removeEventListener('click', handleClick);
-      toaster.querySelectorAll('.toast[data-toast-initialized]').forEach(toast => toast._destroy?.());
-      delete toaster.toast;
-      delete toaster.closeAll;
-      if (toaster === toasterElement) toaster = null;
+    const observer = new ResizeObserver(updateStack);
+    resizeObserver = observer;
+    toaster.querySelectorAll('.toast:not([data-toast-initialized])').forEach(element => initToast(element));
+    toasterElement._destroy = () => {
+      listeners.abort();
+      swipe = null;
+      toasterElement.querySelectorAll('.toast[data-toast-initialized]').forEach(toast => toast._destroy?.());
+      observer.disconnect();
+      delete toasterElement.toast;
+      delete toasterElement.closeAll;
+      if (toaster === toasterElement) {
+        resizeObserver = null;
+        isPaused = false;
+        focusBeforeToasts = null;
+        toaster = null;
+      }
     };
     toaster.dataset.toasterInitialized = 'true';
+    updateStack();
     toaster.dispatchEvent(new CustomEvent('basecoat:initialized'));
   }
 
-  function initToast(element) {
-    if (element.dataset.toastInitialized) return;
+  function updateStack() {
+    if (!toaster) return;
 
-    const duration = parseInt(element.dataset.duration);
-    const timeoutDuration = duration !== -1
-      ? duration || (element.dataset.category === 'error' ? 5000 : 3000)
-      : -1;
+    const elements = Array.from(toaster.querySelectorAll('.toast:not([aria-hidden="true"])')).reverse();
+    let offset = 0;
 
-    const state = {
-      remainingTime: timeoutDuration,
-      timeoutId: null,
-      startTime: null,
-    };
+    const expanded = toaster.matches(':hover, :focus-within, :has([data-toast-swiping])');
+    const entries = elements.map(element => {
+      const content = element.querySelector('.toast-content') || element;
+      const styles = getComputedStyle(element);
+      return { element, content, height: content.offsetHeight + parseFloat(styles.borderTopWidth) + parseFloat(styles.borderBottomWidth) };
+    });
 
-    if (timeoutDuration !== -1) {
-      if (isPaused) {
-        state.timeoutId = null;
-      } else {
-        state.startTime = Date.now();
-        state.timeoutId = setTimeout(() => closeToast(element), timeoutDuration);
+    entries.forEach(({ element, content, height }, index) => {
+      element.style.setProperty('--toast-offset', `${offset}px`);
+      element.style.setProperty('--toast-index', index);
+      element.style.setProperty('--toast-height', `${height}px`);
+      element.style.setProperty('--toast-front-height', `${entries[0].height}px`);
+      element.toggleAttribute('data-toast-stack-overflow', index >= STACK_VISIBLE);
+      // Keep hidden content out of the tab order; hovering/focusing expands the stack.
+      const hidden = index >= STACK_VISIBLE || (!expanded && index > 0);
+      if (hidden && content.contains(document.activeElement)) {
+        const target = entries[0].content.querySelector('button:not(:disabled), a[href]') || (focusBeforeToasts?.isConnected ? focusBeforeToasts : toaster);
+        if (target === toaster && !toaster.hasAttribute('tabindex')) toaster.tabIndex = -1;
+        target.focus({ preventScroll: true });
       }
-    }
-    toasts.set(element, state);
+      content.inert = hidden;
+      offset += height + STACK_GAP;
+    });
+  }
 
+  function resetTimeout(element, state) {
+    clearTimeout(state.timeoutId);
+    const duration = parseInt(element.dataset.duration);
+    state.remainingTime = Number.isNaN(duration) || duration === 0
+      ? element.dataset.category === 'loading' ? -1 : element.dataset.category === 'error' ? 5000 : 3000
+      : duration;
+    state.timeoutId = null;
+    if (state.remainingTime !== -1 && (!isPaused || !toaster?.contains(element))) {
+      state.startTime = Date.now();
+      state.timeoutId = setTimeout(() => closeToast(element), state.remainingTime);
+    }
+  }
+
+  function initToast(element, config) {
+    if (element.dataset.toastInitialized) return;
+    const state = { remainingTime: -1, timeoutId: null, startTime: null };
+    toasts.set(element, state);
+    resetTimeout(element, state);
+
+    const content = element.querySelector('.toast-content') || element;
+    resizeObserver?.observe(content);
     element.close = () => closeToast(element);
+    if (config !== undefined) {
+      let currentConfig = { ...config };
+      element.update = (changes = {}) => {
+        // An async result must not resurrect a dismissed toast.
+        if (!toasts.has(element) || !element.isConnected) return;
+        currentConfig = { ...currentConfig, ...changes };
+        const replacement = createToast(currentConfig);
+        const controls = [...element.querySelectorAll('footer a, footer button')];
+        const focusedIndex = controls.indexOf(document.activeElement);
+        content.replaceChildren(...replacement.firstElementChild.childNodes);
+        content.setAttribute('role', replacement.firstElementChild.getAttribute('role'));
+        for (const attribute of ['data-category', 'data-duration']) {
+          if (replacement.hasAttribute(attribute)) element.setAttribute(attribute, replacement.getAttribute(attribute));
+          else element.removeAttribute(attribute);
+        }
+        if (focusedIndex >= 0) {
+          const nextControls = element.querySelectorAll('footer a, footer button');
+          const target = nextControls[focusedIndex] || nextControls[0] || toaster;
+          if (target && target === toaster && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+          target?.focus({ preventScroll: true });
+        }
+        resetTimeout(element, toasts.get(element));
+        updateStack();
+        return element;
+      };
+    }
     element._destroy = () => {
       clearTimeout(state.timeoutId);
+      resizeObserver?.unobserve(content);
       toasts.delete(element);
       delete element.close;
+      delete element.dataset.toastInitialized;
+      // Keep update callable for pending promises and forced reinitialization.
+      if (!element.isConnected) updateStack();
     };
+    updateStack();
+    // Flush the initial offscreen position before transitioning to the stack.
+    element.getBoundingClientRect();
     element.dataset.toastInitialized = 'true';
+    element.dataset.basecoatComponent = 'toast';
   }
 
   function pauseAllTimeouts() {
     if (isPaused || !toaster) return;
 
     isPaused = true;
+    updateStack();
 
     toaster.querySelectorAll('.toast:not([aria-hidden="true"])').forEach(element => {
-      if (!toasts.has(element)) return;
-
       const state = toasts.get(element);
+      if (!state) return;
       if (state.timeoutId) {
         clearTimeout(state.timeoutId);
         state.timeoutId = null;
-        state.remainingTime -= Date.now() - state.startTime;
+        state.remainingTime = Math.max(0, state.remainingTime - (Date.now() - state.startTime));
       }
     });
   }
@@ -2170,11 +2589,11 @@
     if (!isPaused || !toaster) return;
 
     isPaused = false;
+    updateStack();
 
     toaster.querySelectorAll('.toast:not([aria-hidden="true"])').forEach(element => {
-      if (!toasts.has(element)) return;
-
       const state = toasts.get(element);
+      if (!state) return;
       if (state.remainingTime !== -1 && !state.timeoutId) {
         if (state.remainingTime > 0) {
           state.startTime = Date.now();
@@ -2189,14 +2608,49 @@
   function closeToast(element) {
     if (!element || !toasts.has(element)) return;
 
+    const host = toaster?.contains(element) ? toaster : null;
     const state = toasts.get(element);
     clearTimeout(state.timeoutId);
+    resizeObserver?.unobserve(element.querySelector('.toast-content') || element);
     toasts.delete(element);
 
-    if (element.contains(document.activeElement)) document.activeElement.blur();
+    if (element.contains(document.activeElement)) {
+      const remaining = [...(host?.querySelectorAll('.toast:not([aria-hidden="true"])') || [])].filter(toast => toast !== element);
+      const nextControl = remaining.at(-1)?.querySelector('button:not(:disabled), a[href]');
+      const keyboard = document.activeElement.matches(':focus-visible');
+      const focusTarget = (keyboard && nextControl) || (host && focusBeforeToasts?.isConnected ? focusBeforeToasts : null);
+      if (!focusTarget) document.activeElement.blur();
+      else {
+        focusTarget.focus({ preventScroll: true });
+        if (element.contains(document.activeElement)) {
+          host.tabIndex = -1;
+          host.focus({ preventScroll: true });
+        }
+      }
+    }
+    if (host?.matches(':hover, :focus-within, :has([data-toast-swiping])')) element.dataset.toastExpanded = '';
     element.setAttribute('aria-hidden', 'true');
-    element.addEventListener('transitionend', () => element.remove(), { once: true });
+    element.inert = true;
+    updateStack();
+
+    const remove = () => {
+      if (!element.isConnected) return;
+      element.remove();
+      updateStack();
+    };
+    requestAnimationFrame(() => {
+      const animations = element.getAnimations();
+      if (!animations.length) return remove();
+      Promise.allSettled(animations.map(animation => animation.finished)).then(remove);
+    });
   }
+
+  const escapeHtml = (value) => String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
   function createToast(config) {
     const {
@@ -2207,31 +2661,37 @@
       cancel,
       duration,
       icon,
+      closeButton = true,
+      html: allowHtml = false,
     } = config;
 
+    // Text is escaped unless `html: true`. `icon` is always raw markup (SVG).
+    const text = (value) => (allowHtml ? String(value) : escapeHtml(value));
+
     const iconHtml = icon || (category && ICONS[category]) || '';
-    const titleHtml = title ? `<h2>${title}</h2>` : '';
-    const descriptionHtml = description ? `<p>${description}</p>` : '';
+    const titleHtml = title ? `<h2>${text(title)}</h2>` : '';
+    const descriptionHtml = description ? `<p>${text(description)}</p>` : '';
     const actionHtml = action?.href
-      ? `<a href="${action.href}" class="btn" data-toast-action>${action.label}</a>`
-      : action?.onclick
-        ? `<button type="button" class="btn" data-toast-action onclick="${action.onclick}">${action.label}</button>`
+      ? `<a href="${escapeHtml(action.href)}" class="btn" data-variant="outline" data-size="sm" data-toast-action>${text(action.label)}</a>`
+      : action
+        ? `<button type="button" class="btn" data-variant="outline" data-size="sm" data-toast-action ${action.onclick ? `onclick="${escapeHtml(action.onclick)}"` : ''}>${text(action.label)}</button>`
         : '';
     const cancelHtml = cancel
-      ? `<button type="button" class="btn h-6 text-xs px-2.5 rounded-sm" data-variant="outline" data-toast-cancel onclick="${cancel?.onclick || ''}">${cancel.label}</button>`
+      ? `<button type="button" class="btn" data-variant="outline" data-size="sm" data-toast-cancel ${cancel.onclick ? `onclick="${escapeHtml(cancel.onclick)}"` : ''}>${text(cancel.label)}</button>`
       : '';
 
-    const footerHtml = actionHtml || cancelHtml ? `<footer>${actionHtml}${cancelHtml}</footer>` : '';
+    const closeHtml = closeButton
+      ? '<button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close toast"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>'
+      : '';
+    const footerHtml = actionHtml || cancelHtml || closeHtml ? `<footer>${actionHtml}${cancelHtml}${closeHtml}</footer>` : '';
 
     const html = `
-      <div
+      <li
         class="toast"
-        role="${category === 'error' ? 'alert' : 'status'}"
-        aria-atomic="true"
-        ${category ? `data-category="${category}"` : ''}
-        ${duration !== undefined ? `data-duration="${duration}"` : ''}
+        ${category ? `data-category="${escapeHtml(category)}"` : ''}
+        ${duration !== undefined ? `data-duration="${escapeHtml(duration)}"` : ''}
       >
-        <div class="toast-content">
+        <div class="toast-content" role="${category === 'error' ? 'alert' : 'status'}" aria-atomic="true">
           ${iconHtml}
           <section>
             ${titleHtml}
@@ -2239,7 +2699,7 @@
           </section>
           ${footerHtml}
         </div>
-      </div>
+      </li>
     `;
     const template = document.createElement('template');
     template.innerHTML = html.trim();

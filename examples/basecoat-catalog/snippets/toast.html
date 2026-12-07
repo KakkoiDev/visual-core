@@ -1,12 +1,2 @@
-<div id="toaster" class="toaster"></div>
-<button
-  class="btn" data-variant="outline"
-  onclick="document.getElementById('toaster').toast({
-    category: 'success',
-    title: 'Success',
-    description: 'A success toast called from the front-end.',
-    cancel: {
-      label: 'Dismiss'
-    }
-  })"
->Toast from front-end</button>
+<button type="button" class="btn" data-variant="outline" onclick="document.getElementById('toaster').toast({ category: null, title: 'Event created', description: 'Sunday, December 3 at 9:00 AM', action: { label: 'Undo' } })">Show Toast</button>
+<ol id="toaster" class="toaster" role="list" aria-label="Notifications"></ol>
